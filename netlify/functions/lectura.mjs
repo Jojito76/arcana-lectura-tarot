@@ -54,7 +54,7 @@ export default async (req) => {
     const nombre = clean(n.nombre, 40);
     system = SYSTEM_NATAL;
     user = `${nombre ? "Nombre: " + nombre + "\n" : ""}Hora de nacimiento conocida: ${n.conHora ? "sí" : "no"}\n\nPosiciones:\n${lineas.join("\n")}\n\nEscribe ahora la interpretación.`;
-    maxTokens = 3200;
+    maxTokens = 6000;
   } else {
   const cartas = Array.isArray(body.cartas) ? body.cartas.slice(0, 10) : [];
   if (!cartas.length) return new Response("Faltan cartas", { status: 400 });
@@ -79,7 +79,7 @@ Cartas en su posición:
 ${lineas}
 
 Escribe ahora la lectura.`;
-  maxTokens = cartas.length > 5 ? 2200 : 1400;
+  maxTokens = cartas.length > 5 ? 5000 : cartas.length > 1 ? 3500 : 2000;
   }
 
   const api = await fetch("https://api.anthropic.com/v1/messages", {
