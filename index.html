@@ -177,6 +177,14 @@ table.pl td.h{color:var(--muted);text-align:right;white-space:nowrap}
 .elems .bar i{display:block;width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--gold2),var(--violet))}
 @media (max-width:420px){.two{grid-template-columns:1fr}}
 @media print{#stars,header,.actions,footer,.note,.legend{display:none!important} body{background:#fff!important;color:#222} .reading,.panel{background:#fff!important;border:none!important;color:#222!important} h1,h2,h3,.reading h3,.reading strong,.triad span,table.pl td:first-child{color:#6b4a12!important} .view{animation:none}}
+.promo{display:flex;align-items:center;gap:14px;max-width:640px;margin:22px auto 0;padding:16px 18px;border-radius:16px;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,rgba(216,180,106,.2),rgba(107,79,179,.25) 60%,rgba(20,18,48,.75));border:1px solid rgba(216,180,106,.55);box-shadow:0 8px 26px rgba(0,0,0,.35);transition:.25s}
+.promo:hover{transform:translateY(-2px);border-color:var(--gold2);box-shadow:0 12px 30px rgba(216,180,106,.25)}
+.promo .pi{font-size:34px;line-height:1;flex:none}
+.promo .pt{flex:1;min-width:0}
+.promo b{display:block;font-family:Cinzel,serif;font-size:14.5px;letter-spacing:.06em;color:var(--gold2);font-weight:600}
+.promo span{display:block;font-size:17px;line-height:1.35;margin-top:3px}
+.promo .pc{flex:none;font-family:Cinzel,serif;font-size:12px;letter-spacing:.1em;background:linear-gradient(180deg,#e7c77f,#b98d3e);color:#1b1430;border-radius:30px;padding:8px 13px;font-weight:700;white-space:nowrap}
+@media (max-width:520px){.promo{flex-wrap:wrap}.promo .pc{width:100%;text-align:center}}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#2a2350;border:1px solid var(--gold);color:var(--ink);padding:9px 18px;border-radius:30px;z-index:60;font-size:16px;display:none}
 @media (max-width:520px){
   :root{--card-w:70px}
@@ -207,6 +215,7 @@ table.pl td.h{color:var(--muted);text-align:right;white-space:nowrap}
     <div class="spreads" id="spreads"></div>
     <div class="divider">☉</div>
     <div class="spreads"><button class="spread natalcard" id="goNatal"><div class="n">ASTROLOGÍA · GRATIS</div><h3>Tu carta natal</h3><p>El cielo exacto de tu nacimiento: planetas, ascendente y casas, con una interpretación completa de tu carácter, el amor y tu vocación.</p></button></div>
+    <div class="promo-slot" data-donde="portada"></div>
   </section>
 
   <!-- PREGUNTA -->
@@ -255,6 +264,7 @@ table.pl td.h{color:var(--muted);text-align:right;white-space:nowrap}
       <button class="btn ghost" id="copy">Copiar lectura</button>
       <button class="btn" id="again">Nueva lectura</button>
     </div>
+    <div class="promo-slot" data-donde="lectura"></div>
     <p class="note" id="aiNote"></p>
   </section>
 
@@ -293,6 +303,7 @@ table.pl td.h{color:var(--muted);text-align:right;white-space:nowrap}
       <button class="btn ghost" id="nCopy">Copiar</button>
       <button class="btn" id="nBack">Volver</button>
     </div>
+    <div class="promo-slot" data-donde="carta-natal"></div>
     <p class="note" id="nNote"></p>
   </section>
 
@@ -1004,6 +1015,18 @@ $("nPrint").onclick=()=>{try{window.print();}catch(e){toast("Usa la opción de i
 $("nCopy").onclick=async()=>{const txt=`${$("nTitle").textContent}\n${$("nSub").textContent}\n\n${natalLines().join("\n")}\n\n${N.text.replace(/^#+\s*/gm,"").replace(/\*\*/g,"")}`;
   try{await navigator.clipboard.writeText(txt);toast("Carta copiada");}catch(e){toast("No se ha podido copiar");}};
 $("goNatal").onclick=natalForm;
+
+/* Banner temporal: web navideña (se apaga solo el 7 de enero de 2027) */
+(function(){
+  if(new Date() >= new Date(2027,0,7)) return;
+  document.querySelectorAll(".promo-slot").forEach(s=>{
+    const url=`https://navidad-con-los-tuyos.netlify.app/?utm_source=arcana&utm_medium=banner&utm_campaign=navidad2026&utm_content=${s.dataset.donde}#carta`;
+    s.innerHTML=`<a class="promo" href="${url}" target="_blank" rel="noopener">
+      <span class="pi">✉️</span>
+      <span class="pt"><b>¿TIENES PEQUES EN CASA?</b><span>Escribid gratis la carta a los Reyes Magos y enviadla al buzón real.</span></span>
+      <span class="pc">ESCRIBIR LA CARTA →</span></a>`;
+  });
+})();
 
 renderSpreads();
 </script>
