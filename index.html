@@ -307,7 +307,7 @@ table.pl td.h{color:var(--muted);text-align:right;white-space:nowrap}
     <p class="note" id="nNote"></p>
   </section>
 
-  <footer><p style="margin-bottom:8px;font-style:normal"><a href="/cartas/" style="color:var(--gold2)">Significado de las 78 cartas del tarot</a></p>Arcana es una herramienta de reflexión y entretenimiento. Las cartas no deciden por ti: ninguna lectura sustituye el consejo de un profesional en temas de salud, dinero o asuntos legales.</footer>
+  <footer><p style="margin-bottom:8px;font-style:normal"><a href="/cartas/" style="color:var(--gold2)">Significado de las 78 cartas del tarot</a> · <a href="#" id="openLegal" style="color:var(--gold2)">Aviso legal y privacidad</a></p>Arcana es una herramienta de reflexión y entretenimiento. Las cartas no deciden por ti: ninguna lectura sustituye el consejo de un profesional en temas de salud, dinero o asuntos legales.</footer>
 </div>
 
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
@@ -1027,6 +1027,17 @@ $("goNatal").onclick=natalForm;
       <span class="pc">ESCRIBIR LA CARTA →</span></a>`;
   });
 })();
+
+/* Aviso legal y privacidad */
+const TITULAR={nombre:"Juan José Sánchez León",nif:"53105710K",domicilio:"C/ Oceanía 4, 28922 Alcorcón (Madrid)",email:"navidadconlostuyos@gmail.com"};
+$("openLegal").onclick=e=>{e.preventDefault();
+  $("mbox").innerHTML=`<button class="close" id="mclose">×</button><h3>Aviso legal y privacidad</h3>
+  <div class="mean" style="font-size:16.5px">
+  <b>TITULAR</b><p>${TITULAR.nombre} · NIF ${TITULAR.nif}<br>${TITULAR.domicilio}<br>${TITULAR.email}</p>
+  <b>QUÉ ES ARCANA</b><p>Una web gratuita de tarot y carta natal con fines de entretenimiento y reflexión. Las lecturas no son predicciones ni sustituyen el consejo de un profesional en salud, dinero o asuntos legales.</p>
+  <b>PRIVACIDAD</b><p>No pedimos registro ni usamos cookies de seguimiento propias. Para generar la interpretación, tu pregunta, las cartas y, si los indicas, tu nombre, signo y carta de nacimiento se envían a un servicio de inteligencia artificial (Anthropic) solo para producir la respuesta; no se guardan en ningún servidor nuestro. Tu fecha y lugar de nacimiento y tu historial de lecturas se guardan únicamente en tu propio navegador y puedes borrarlos limpiando los datos del sitio. Para cualquier consulta o para ejercer tus derechos de protección de datos, escribe a ${TITULAR.email}.</p>
+  <b>ENLACES</b><p>Arcana puede enlazar a otras webs del mismo titular, como Navidad con los tuyos.</p></div>`;
+  $("modal").classList.add("on");$("mclose").onclick=closeModal;};
 
 renderSpreads();
 </script>
