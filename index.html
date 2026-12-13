@@ -1108,7 +1108,7 @@ $("mGo").onclick=async()=>{
   $("mSub").textContent=`Mano ${M.lado} · ${(M.lado==="derecha")===(M.dom==="diestro")?"tu mano dominante":"tu mano no dominante"}`;
   $("mReading").innerHTML=`<div class="loading"><div class="orb"></div>Recorriendo tus líneas…</div>`;
   $("mActions").style.display="none";$("mNote").textContent="";show("mano");
-  let ok=false;
+  let ok=false,motivo="";
   try{const sample=await samplePromise;
     if(sample){let puede=false;try{puede=!!(await sample.limits()).images;}catch(e){}
       if(puede){const blob=await (await fetch(M.jpg)).blob();
@@ -1119,9 +1119,10 @@ $("mGo").onclick=async()=>{
     const r=await fetch("/api/lectura",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tipo:"mano",mano:{lado:M.lado,dom:M.dom,nombre:pf&&pf.nombre||"",signo:pf&&pf.signo||"",foto:M.jpg.split(",")[1]}})});
     if(r.ok&&r.body&&(r.headers.get("content-type")||"").includes("text/plain")){const rd=r.body.getReader(),dec=new TextDecoder();let t="";
       while(true){const {done,value}=await rd.read();if(done)break;t+=dec.decode(value,{stream:true});mPaint(t,false);}
-      if(t.trim()){mPaint(t,true);ok=true;}}
-  }catch(e){console.warn(e);}}
-  if(!ok){mPaint("## Ahora mismo no puedo leer tu mano\nLa lectura de manos necesita la inteligencia artificial, y en este momento no está disponible. Inténtalo de nuevo en un rato: tu foto sigue preparada.",true);}
+      if(t.trim()){mPaint(t,true);ok=true;}else motivo="la IA no devolvió texto";}
+    else{let x="";try{x=(await r.text()).slice(0,120);}catch(e){}motivo=`código ${r.status}${x?": "+x:""}`;}
+  }catch(e){console.warn(e);motivo=motivo||("sin conexión con el servidor: "+(e&&e.message||e));}}
+  if(!ok){$("mNote").textContent=motivo?`Detalle técnico: ${motivo}`:"";mPaint("## Ahora mismo no puedo leer tu mano\nLa lectura de manos necesita la inteligencia artificial, y en este momento no está disponible. Inténtalo de nuevo en un rato: tu foto sigue preparada.",true);}
   $("mActions").style.display="flex";
 };
 $("mOtra").onclick=()=>show("manoform");
