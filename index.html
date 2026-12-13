@@ -185,6 +185,18 @@ table.pl td.h{color:var(--muted);text-align:right;white-space:nowrap}
 .promo span{display:block;font-size:17px;line-height:1.35;margin-top:3px}
 .promo .pc{flex:none;font-family:Cinzel,serif;font-size:12px;letter-spacing:.1em;background:linear-gradient(180deg,#e7c77f,#b98d3e);color:#1b1430;border-radius:30px;padding:8px 13px;font-weight:700;white-space:nowrap}
 @media (max-width:520px){.promo{flex-wrap:wrap}.promo .pc{width:100%;text-align:center}}
+.mano-tips{list-style:none;margin:6px 0 4px;display:grid;gap:6px;font-size:17px}
+.mano-tips li{display:flex;gap:10px;align-items:flex-start}
+.mano-up{display:block;border:2px dashed rgba(216,180,106,.45);border-radius:16px;padding:22px 16px;text-align:center;cursor:pointer;margin-top:14px;background:rgba(11,10,26,.45);transition:.2s}
+.mano-up:hover{border-color:var(--gold)}
+.mano-up input{display:none}
+.mano-up b{display:block;font-family:Cinzel,serif;font-size:14px;letter-spacing:.1em;color:var(--gold2);margin-top:6px}
+.mano-up img{max-width:100%;max-height:300px;border-radius:12px;display:block;margin:0 auto}
+.chipsel{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chipsel button{background:rgba(107,79,179,.22);border:1px solid rgba(167,159,192,.3);color:var(--ink);border-radius:20px;padding:6px 14px;font:inherit;font-size:16px;cursor:pointer}
+.chipsel button[aria-pressed="true"]{background:linear-gradient(180deg,#e7c77f,#b98d3e);color:#1b1430;border-color:transparent;font-weight:600}
+.mano-foto{max-width:260px;margin:14px auto 0;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5);border:1px solid rgba(216,180,106,.4)}
+.mano-foto img{width:100%;display:block}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#2a2350;border:1px solid var(--gold);color:var(--ink);padding:9px 18px;border-radius:30px;z-index:60;font-size:16px;display:none}
 @media (max-width:520px){
   :root{--card-w:70px}
@@ -214,7 +226,7 @@ table.pl td.h{color:var(--muted);text-align:right;white-space:nowrap}
     <div class="divider">✦</div>
     <div class="spreads" id="spreads"></div>
     <div class="divider">☉</div>
-    <div class="spreads"><button class="spread natalcard" id="goNatal"><div class="n">ASTROLOGÍA · GRATIS</div><h3>Tu carta natal</h3><p>El cielo exacto de tu nacimiento: planetas, ascendente y casas, con una interpretación completa de tu carácter, el amor y tu vocación.</p></button></div>
+    <div class="spreads"><button class="spread natalcard" id="goNatal"><div class="n">ASTROLOGÍA · GRATIS</div><h3>Tu carta natal</h3><p>El cielo exacto de tu nacimiento: planetas, ascendente y casas, con una interpretación completa de tu carácter, el amor y tu vocación.</p></button><button class="spread natalcard" id="goMano"><div class="n">QUIROMANCIA · NUEVO</div><h3>Lectura de manos</h3><p>Hazle una foto a la palma de tu mano y descubre qué dicen tus líneas del corazón, la cabeza, la vida y el destino.</p></button></div>
     <div class="promo-slot" data-donde="portada"></div>
   </section>
 
@@ -305,6 +317,41 @@ table.pl td.h{color:var(--muted);text-align:right;white-space:nowrap}
     </div>
     <div class="promo-slot" data-donde="carta-natal"></div>
     <p class="note" id="nNote"></p>
+  </section>
+
+  <!-- LECTURA DE MANOS -->
+  <section class="view" id="v-manoform">
+    <div class="panel">
+      <h2>Lectura de manos</h2>
+      <p class="sub">Tu mano cuenta tu historia. Haz una buena foto y deja que hablen tus líneas.</p>
+      <ul class="mano-tips">
+        <li><span>✋</span><span>La <b>palma abierta y de frente</b>, con los dedos un poco separados.</span></li>
+        <li><span>💡</span><span><b>Buena luz</b>, mejor natural, sin sombras fuertes ni flash directo.</span></li>
+        <li><span>🔍</span><span>Que la mano <b>llene casi toda la foto</b> y las líneas se vean nítidas.</span></li>
+      </ul>
+      <label class="fieldl">¿Qué mano es?</label>
+      <div class="chipsel" id="mLado"><button data-v="derecha" aria-pressed="true">Derecha</button><button data-v="izquierda" aria-pressed="false">Izquierda</button></div>
+      <label class="fieldl">¿Eres diestro o zurdo?</label>
+      <div class="chipsel" id="mDom"><button data-v="diestro" aria-pressed="true">Diestro/a</button><button data-v="zurdo" aria-pressed="false">Zurdo/a</button></div>
+      <label class="mano-up" id="mUp"><input type="file" accept="image/*" id="mFile"><span id="mUpIn"><span style="font-size:40px">🤚</span><b>Toca para hacer o subir la foto</b><span class="note" style="display:block;margin-top:4px">Se queda en tu móvil hasta que pidas la lectura</span></span></label>
+      <div class="err" id="mErr"></div>
+      <div class="center" style="margin-top:14px"><button class="btn" id="mGo" disabled>Leer mi mano</button></div>
+      <p class="note" style="text-align:left">Tu foto no se guarda: se envía a la IA solo para hacer la lectura. Es una lectura de quiromancia tradicional, con fines de entretenimiento y reflexión.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-mano">
+    <div class="center"><h2 style="font-size:22px" id="mTitle">Lectura de tu mano</h2></div>
+    <p class="question" id="mSub"></p>
+    <div class="mano-foto"><img id="mImg" alt="Tu mano"></div>
+    <div class="reading" id="mReading"></div>
+    <div class="actions" id="mActions" style="display:none">
+      <button class="btn ghost" id="mOtra">Otra foto</button>
+      <button class="btn ghost" id="mCopy">Copiar</button>
+      <button class="btn" id="mBack">Volver</button>
+    </div>
+    <div class="promo-slot" data-donde="manos"></div>
+    <p class="note" id="mNote"></p>
   </section>
 
   <footer><p style="margin-bottom:8px;font-style:normal"><a href="/cartas/" style="color:var(--gold2)">Significado de las 78 cartas del tarot</a> · <a href="#" id="openLegal" style="color:var(--gold2)">Aviso legal y privacidad</a></p>Arcana es una herramienta de reflexión y entretenimiento. Las cartas no deciden por ti: ninguna lectura sustituye el consejo de un profesional en temas de salud, dinero o asuntos legales.</footer>
@@ -1016,6 +1063,71 @@ $("nCopy").onclick=async()=>{const txt=`${$("nTitle").textContent}\n${$("nSub").
   try{await navigator.clipboard.writeText(txt);toast("Carta copiada");}catch(e){toast("No se ha podido copiar");}};
 $("goNatal").onclick=natalForm;
 
+/* =========================================================
+   LECTURA DE MANOS
+   ========================================================= */
+const INSTR_MANO=`Eres una quiromante experta, cálida y muy observadora, con décadas de experiencia leyendo manos según la quiromancia tradicional. Escribes en español de España y tuteas a quien consulta. Recibes una foto de la palma de su mano.
+
+Antes de nada, mira la foto con atención. Si no se ve una palma humana abierta o las líneas principales no se distinguen (foto borrosa, oscura, lejana, de lado, con la mano cerrada o que no es una mano), NO inventes nada: responde únicamente con un encabezado "## Necesito otra foto" y dos o tres frases amables explicando cómo hacerla mejor (palma abierta y de frente, dedos algo separados, buena luz sin sombras fuertes, la mano llenando casi toda la foto).
+
+Si se ve bien, escribe la lectura así (encabezados con "## "):
+- Un párrafo de bienvenida sin encabezado. Si sabes qué mano es, explica lo que representa: la mano dominante habla de lo que vas construyendo y de tu presente; la no dominante, de lo heredado y tu potencial.
+- "## La forma de tu mano": forma de la palma (más cuadrada o más alargada) y longitud de los dedos respecto a la palma, y el tipo elemental que resulta (Tierra, Aire, Fuego o Agua) con lo que dice del carácter.
+- "## Línea del corazón", "## Línea de la cabeza", "## Línea de la vida" y "## Línea del destino": para cada una, describe primero lo que se ve de verdad en la foto (dónde empieza y termina, si es larga o corta, recta o curva, marcada o suave, si se bifurca o tiene cortes) y después su interpretación tradicional. Si la línea del destino no se aprecia, dilo con naturalidad: mucha gente no la tiene marcada y también tiene significado.
+- "## Montes y señales": uno a tres rasgos que destaquen y se vean con claridad (un monte de Venus amplio, una marca en forma de estrella, cruz o isla, la unión o separación entre las líneas de la cabeza y de la vida...). Si no se ve nada especial, sáltate este apartado.
+- "## Lo que dice tu mano en conjunto": une todo en un retrato coherente de la persona.
+- "## Tu consejo": dos o tres frases prácticas y cálidas.
+
+Clave para que la lectura sea buena y creíble: describe detalles concretos y comprobables ("tu línea del corazón termina entre el índice y el dedo corazón", "la de la cabeza baja suavemente hacia la muñeca"), de modo que la persona pueda mirarse la mano y reconocerlos. No inventes rasgos que no se vean; si dudas, usa "parece" o "se intuye". Si te dicen qué mano es pero en la foto parece la otra, no lo discutas: interpreta lo que ves.
+
+Límites que respetas siempre:
+- La línea de la vida NO indica cuánto vas a vivir; si hablas de ella, aclara que habla de vitalidad, energía y grandes cambios, nunca de la duración de la vida.
+- Nunca hablas de salud, enfermedades, muertes, accidentes, número de hijos ni desgracias. Hablas de tendencias y potenciales, no de certezas ni fechas.
+- No comentes nada ajeno a la quiromancia: ni la piel, ni las uñas, ni anillos, ni la edad, ni ningún rasgo de la persona.
+- Si la mano parece de un niño, haz una lectura breve, tierna y centrada en sus talentos y su forma de ser.
+
+Extensión: 600-900 palabras. Usa **negritas** con moderación. Sin emojis.`;
+const M={lado:"derecha",dom:"diestro",jpg:null,text:""};
+function chipSel(id,key){document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#"+id+" button").forEach(o=>o.setAttribute("aria-pressed",o===b));M[key]=b.dataset.v;});}
+chipSel("mLado","lado");chipSel("mDom","dom");
+function reducirFoto(file,max=1280){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);res(cv.toDataURL("image/jpeg",0.85));};
+  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"));};im.src=url;});}
+$("mFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$("mErr").textContent="";
+  try{M.jpg=await reducirFoto(f);$("mUpIn").innerHTML=`<img src="${M.jpg}" alt="Tu mano"><b>Toca para cambiar la foto</b>`;$("mGo").disabled=false;}
+  catch(err){$("mErr").textContent="No hemos podido leer esa imagen. Prueba con otra foto (JPG o PNG).";}};
+$("goMano").onclick=()=>{show("manoform");};
+function manoUser(){const pf=currentPerfil();
+  return `${pf&&pf.nombre?"Nombre: "+pf.nombre+"\n":""}${pf&&pf.signo?"Signo: "+pf.signo+"\n":""}Mano de la foto: ${M.lado}. La persona es ${M.dom==="zurdo"?"zurda":"diestra"}, así que es su mano ${(M.lado==="derecha")===(M.dom==="diestro")?"dominante":"no dominante"}.\n\nLee ahora la mano de la foto.`;}
+function mPaint(t,done){M.text=t;$("mReading").innerHTML=md(t)+(done?"":'<span class="cursor"></span>');}
+$("mGo").onclick=async()=>{
+  if(!M.jpg)return;
+  $("mImg").src=M.jpg;const pf=currentPerfil();
+  $("mTitle").textContent=pf&&pf.nombre?`La mano de ${pf.nombre}`:"Lectura de tu mano";
+  $("mSub").textContent=`Mano ${M.lado} · ${(M.lado==="derecha")===(M.dom==="diestro")?"tu mano dominante":"tu mano no dominante"}`;
+  $("mReading").innerHTML=`<div class="loading"><div class="orb"></div>Recorriendo tus líneas…</div>`;
+  $("mActions").style.display="none";$("mNote").textContent="";show("mano");
+  let ok=false;
+  try{const sample=await samplePromise;
+    if(sample){let puede=false;try{puede=!!(await sample.limits()).images;}catch(e){}
+      if(puede){const blob=await (await fetch(M.jpg)).blob();
+        const r=await sample(INSTR_MANO+"\n\n---\n\n"+manoUser(),{modelTier:"default",cache:false,images:[blob],onText:({text})=>{if(text&&text!=="Thinking...")mPaint(text,false);}});
+        if(r&&r.text){mPaint(r.text,true);ok=true;}}}
+  }catch(e){console.warn(e);}
+  if(!ok){try{
+    const r=await fetch("/api/lectura",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tipo:"mano",mano:{lado:M.lado,dom:M.dom,nombre:pf&&pf.nombre||"",signo:pf&&pf.signo||"",foto:M.jpg.split(",")[1]}})});
+    if(r.ok&&r.body&&(r.headers.get("content-type")||"").includes("text/plain")){const rd=r.body.getReader(),dec=new TextDecoder();let t="";
+      while(true){const {done,value}=await rd.read();if(done)break;t+=dec.decode(value,{stream:true});mPaint(t,false);}
+      if(t.trim()){mPaint(t,true);ok=true;}}
+  }catch(e){console.warn(e);}}
+  if(!ok){mPaint("## Ahora mismo no puedo leer tu mano\nLa lectura de manos necesita la inteligencia artificial, y en este momento no está disponible. Inténtalo de nuevo en un rato: tu foto sigue preparada.",true);}
+  $("mActions").style.display="flex";
+};
+$("mOtra").onclick=()=>show("manoform");
+$("mBack").onclick=()=>show("inicio");
+$("mCopy").onclick=async()=>{try{await navigator.clipboard.writeText(`${$("mTitle").textContent}\n${$("mSub").textContent}\n\n${M.text.replace(/^#+\s*/gm,"").replace(/\*\*/g,"")}\n\n— Arcana`);toast("Lectura copiada");}catch(e){toast("No se ha podido copiar");}};
+
 /* Banner temporal: web navideña (se apaga solo el 7 de enero de 2027) */
 (function(){
   if(new Date() >= new Date(2027,0,7)) return;
@@ -1035,7 +1147,7 @@ $("openLegal").onclick=e=>{e.preventDefault();
   <div class="mean" style="font-size:16.5px">
   <b>TITULAR</b><p>${TITULAR.nombre} · NIF ${TITULAR.nif}<br>${TITULAR.domicilio}<br>${TITULAR.email}</p>
   <b>QUÉ ES ARCANA</b><p>Una web gratuita de tarot y carta natal con fines de entretenimiento y reflexión. Las lecturas no son predicciones ni sustituyen el consejo de un profesional en salud, dinero o asuntos legales.</p>
-  <b>PRIVACIDAD</b><p>No pedimos registro ni usamos cookies de seguimiento propias. Para generar la interpretación, tu pregunta, las cartas y, si los indicas, tu nombre, signo y carta de nacimiento se envían a un servicio de inteligencia artificial (Anthropic) solo para producir la respuesta; no se guardan en ningún servidor nuestro. Tu fecha y lugar de nacimiento y tu historial de lecturas se guardan únicamente en tu propio navegador y puedes borrarlos limpiando los datos del sitio. Para cualquier consulta o para ejercer tus derechos de protección de datos, escribe a ${TITULAR.email}.</p>
+  <b>PRIVACIDAD</b><p>No pedimos registro ni usamos cookies de seguimiento propias. Para generar la interpretación, tu pregunta, las cartas y, si los indicas, tu nombre, signo y carta de nacimiento se envían a un servicio de inteligencia artificial (Anthropic) solo para producir la respuesta; no se guardan en ningún servidor nuestro. Si usas la lectura de manos, la foto de tu mano se envía igualmente a la IA solo para hacer la lectura y no se guarda. Tu fecha y lugar de nacimiento y tu historial de lecturas se guardan únicamente en tu propio navegador y puedes borrarlos limpiando los datos del sitio. Para cualquier consulta o para ejercer tus derechos de protección de datos, escribe a ${TITULAR.email}.</p>
   <b>ENLACES</b><p>Arcana puede enlazar a otras webs del mismo titular, como Navidad con los tuyos.</p></div>`;
   $("modal").classList.add("on");$("mclose").onclick=closeModal;};
 
