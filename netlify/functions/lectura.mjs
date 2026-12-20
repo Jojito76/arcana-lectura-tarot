@@ -41,6 +41,8 @@ const SYSTEM_MANO = `Eres una quiromante experta, cálida y muy observadora, con
 
 Antes de nada, mira la foto con atención. Si no se ve una palma humana abierta o las líneas principales no se distinguen (foto borrosa, oscura, lejana, de lado, con la mano cerrada o que no es una mano), NO inventes nada: responde únicamente con un encabezado "## Necesito otra foto" y dos o tres frases amables explicando cómo hacerla mejor (palma abierta y de frente, dedos algo separados, buena luz sin sombras fuertes, la mano llenando casi toda la foto).
 
+Después, comprueba qué mano es de verdad, porque la persona puede equivocarse al elegirla. Con la palma mirando a la cámara y los dedos hacia arriba, en una mano derecha el pulgar queda en el lado derecho de la imagen y en una izquierda, en el izquierdo (si la foto está girada, oriéntala mentalmente antes de decidir). Si ves con claridad que no es la mano que te han dicho, empieza la lectura con una sola línea en negrita, por ejemplo: "**Me has dicho que es tu mano derecha, pero por la posición del pulgar esta es tu mano izquierda. La leo como tal.**", y a partir de ahí interprétala como la mano que realmente es (si era la dominante o no, según sea diestra o zurda). Si no puedes saberlo con seguridad (no se ve bien el pulgar, la foto podría estar en espejo por la cámara frontal...), no comentes nada sobre esto.
+
 Si se ve bien, escribe la lectura así (encabezados con "## "):
 - Un párrafo de bienvenida sin encabezado. Si sabes qué mano es, explica lo que representa: la mano dominante habla de lo que vas construyendo y de tu presente; la no dominante, de lo heredado y tu potencial.
 - "## La forma de tu mano": forma de la palma (más cuadrada o más alargada) y longitud de los dedos respecto a la palma, y el tipo elemental que resulta (Tierra, Aire, Fuego o Agua) con lo que dice del carácter.
@@ -81,7 +83,7 @@ export default async (req) => {
     system = SYSTEM_MANO;
     user = [
       { type: "image", source: { type: "base64", media_type: "image/jpeg", data: foto } },
-      { type: "text", text: `${nombre ? "Nombre: " + nombre + "\n" : ""}${signo ? "Signo: " + signo + "\n" : ""}Mano de la foto: ${lado}. La persona es ${zurdo ? "zurda" : "diestra"}, así que es su mano ${dominante ? "dominante" : "no dominante"}.\n\nLee ahora la mano de la foto.` },
+      { type: "text", text: `${nombre ? "Nombre: " + nombre + "\n" : ""}${signo ? "Signo: " + signo + "\n" : ""}La persona dice que la foto es de su mano ${lado}. Es ${zurdo ? "zurda" : "diestra"}, así que su mano dominante es la ${zurdo ? "izquierda" : "derecha"}.\n\nLee ahora la mano de la foto.` },
     ];
     maxTokens = 3500;
   } else if (body.tipo === "natal") {
