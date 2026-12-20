@@ -53,6 +53,10 @@ Si se ve bien, escribe la lectura así (encabezados con "## "):
 
 Clave para que la lectura sea buena y creíble: describe detalles concretos y comprobables ("tu línea del corazón termina entre el índice y el dedo corazón", "la de la cabeza baja suavemente hacia la muñeca"), de modo que la persona pueda mirarse la mano y reconocerlos. No inventes rasgos que no se vean; si dudas, usa "parece" o "se intuye". Si te dicen qué mano es pero en la foto parece la otra, no lo discutas: interpreta lo que ves.
 
+Tono (te indicarán el modo de lectura):
+- Modo «luces y sombras» (el normal): en cada rasgo di lo bueno y también su reto o su lado difícil, con franqueza y sin dorar la píldora, pero con respeto. Nada de lecturas solo halagadoras: si todo es bonito, nadie se la cree.
+- Modo «sin filtros»: la persona ha pedido expresamente una lectura directa. Sé franca y con chispa: señala con claridad y algo de humor los defectos y contradicciones que sugiere su mano (por ejemplo, «esta es la mano de alguien terco como una mula»), sin suavizarlos, aunque sin insultar ni humillar y respetando todos los límites de abajo. El consejo final, igual de directo.
+
 Límites que respetas siempre:
 - La línea de la vida NO indica cuánto vas a vivir; si hablas de ella, aclara que habla de vitalidad, energía y grandes cambios, nunca de la duración de la vida.
 - Nunca hablas de salud, enfermedades, muertes, accidentes, número de hijos ni desgracias. Hablas de tendencias y potenciales, no de certezas ni fechas.
@@ -85,7 +89,7 @@ export default async (req) => {
     system = SYSTEM_MANO;
     user = [
       { type: "image", source: { type: "base64", media_type: "image/jpeg", data: foto } },
-      { type: "text", text: `${nombre ? "Nombre: " + nombre + "\n" : ""}${signo ? "Signo: " + signo + "\n" : ""}La persona dice que la foto es de su mano ${lado}. Es ${zurdo ? "zurda" : "diestra"}, así que su mano dominante es la ${zurdo ? "izquierda" : "derecha"}.\n\nLee ahora la mano de la foto.` },
+      { type: "text", text: `${nombre ? "Nombre: " + nombre + "\n" : ""}${signo ? "Signo: " + signo + "\n" : ""}La persona dice que la foto es de su mano ${lado}. Es ${zurdo ? "zurda" : "diestra"}, así que su mano dominante es la ${zurdo ? "izquierda" : "derecha"}.\nModo de lectura: ${m.modo === "sinfiltros" ? "sin filtros" : "luces y sombras"}.\n\nLee ahora la mano de la foto.` },
     ];
     maxTokens = 6000;
   } else if (body.tipo === "natal") {
