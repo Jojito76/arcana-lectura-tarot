@@ -68,7 +68,8 @@ Extensión: 600-900 palabras. Usa **negritas** con moderación. Sin emojis.`;
 const clean = (s, max) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 
 export default async (req) => {
-  const KEY = Netlify.env.get("ANTHROPIC_API_KEY");
+  // Limpia espacios, saltos de línea o comillas que se cuelan al pegar la clave
+  const KEY = (Netlify.env.get("ANTHROPIC_API_KEY") || "").trim().replace(/^["']|["']$/g, "");
   if (!KEY) return new Response("Falta ANTHROPIC_API_KEY en Netlify", { status: 500 });
   if (req.method !== "POST") return new Response("Método no permitido", { status: 405 });
 
