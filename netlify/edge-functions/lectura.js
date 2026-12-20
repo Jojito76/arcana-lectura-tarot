@@ -80,7 +80,7 @@ export default async (req) => {
   if (body.tipo === "mano") {
     const m = body.mano || {};
     const foto = typeof m.foto === "string" ? m.foto : "";
-    if (!/^[A-Za-z0-9+/=]+$/.test(foto) || foto.length < 1000 || foto.length > 4_500_000)
+    if (foto.length < 1000 || foto.length > 4_500_000 || !/^[A-Za-z0-9+/]+$/.test(foto.slice(0, 200)))
       return new Response("Foto no válida", { status: 400 });
     const lado = m.lado === "izquierda" ? "izquierda" : "derecha";
     const zurdo = m.dom === "zurdo";
@@ -144,45 +144,15 @@ Escribe ahora la lectura.`;
   });
 
   if (!api.ok || !api.body) {
-    console.error("Anthropic API", api.status, await api.text().catch(() => ""));
-    return new Response(JSON.stringify({ error: "ia_no_disponible" }), {
-      status: 502, headers: { "content-type": "application/json" },
-    });
+    const det = await api.text().catch(() => "");
+    console.error("Anthropic API", api.status, det);
+    return new Response(`IA ${api.status}: ${det.slice(0, 200)}`, { status: 502, headers: { "content-type": "text/plain; charset=utf-8" } });
   }
 
-  // Convierte el stream SSE de la API en texto plano para el navegador
-  const reader = api.body.getReader();
-  const dec = new TextDecoder();
-  const enc = new TextEncoder();
-  const stream = new ReadableStream({
-    async start(controller) {
-      let buf = "";
-      try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          let i;
-          while ((i = buf.indexOf("\n")) >= 0) {
-            const line = buf.slice(0, i).trim();
-            buf = buf.slice(i + 1);
-            if (!line.startsWith("data:")) continue;
-            try {
-              const ev = JSON.parse(line.slice(5));
-              if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") {
-                controller.enqueue(enc.encode(ev.delta.text));
-              }
-            } catch { /* línea incompleta o no JSON */ }
-          }
-        }
-      } finally {
-        controller.close();
-      }
-    },
-  });
-
-  return new Response(stream, {
-    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+  // Se reenvía el stream de la API tal cual: el navegador lo interpreta.
+  // Así la Edge Function apenas gasta procesador (tiene un límite de CPU muy bajo).
+  return new Response(api.body, {
+    headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store" },
   });
 };
 

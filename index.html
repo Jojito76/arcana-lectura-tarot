@@ -740,6 +740,20 @@ function promptText(pl){
   return pf+`Tirada: ${pl.tirada}\nPregunta de quien consulta: ${pl.pregunta?`"${pl.pregunta}"`:"(sin pregunta concreta: haz una lectura general sobre su momento vital)"}\n\nCartas en su posición:\n${lines}\n\nEscribe ahora la lectura.`;
 }
 
+/* Lee la respuesta de la IA: texto plano o el stream de eventos de la API tal cual */
+async function leerIA(r,onText){
+  const sse=/event-stream/.test(r.headers.get("content-type")||"");
+  const rd=r.body.getReader(),dec=new TextDecoder();let t="",buf="";
+  while(true){const {done,value}=await rd.read();if(done)break;const ch=dec.decode(value,{stream:true});
+    if(!sse){t+=ch;onText(t);continue;}
+    buf+=ch;let i;
+    while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(!line.startsWith("data:"))continue;let ev;try{ev=JSON.parse(line.slice(5));}catch(e){continue;}
+      if(ev.type==="content_block_delta"&&ev.delta&&ev.delta.type==="text_delta"){t+=ev.delta.text;onText(t);}
+      else if(ev.type==="error")throw new Error("IA: "+((ev.error&&ev.error.message)||"error"));}}
+  return t;
+}
+const esIA=r=>/text\/plain|event-stream/.test(r.headers.get("content-type")||"");
 let samplePromise = Promise.resolve(null);
 try{ if(window.claude && typeof window.claude.use==="function") samplePromise = window.claude.use("sample").catch(()=>null); }catch(e){}
 
@@ -763,9 +777,8 @@ async function interpret(){
   if(!ok){
     try{
       const r = await fetch("/api/lectura",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(pl)});
-      if(r.ok && r.body && (r.headers.get("content-type")||"").includes("text/plain")){
-        const rd=r.body.getReader(), dec=new TextDecoder(); let t="";
-        while(true){const {done,value}=await rd.read(); if(done)break; t+=dec.decode(value,{stream:true}); paint(t,false);}
+      if(r.ok && r.body && esIA(r)){
+        const t=await leerIA(r,x=>paint(x,false));
         if(t.trim()){ paint(t,true); ok=true; }
       }
     }catch(e){ console.warn("api",e); }
@@ -1043,8 +1056,7 @@ async function interpretNatal(){
   }catch(e){console.warn(e);}
   if(!ok){try{
     const r=await fetch("/api/lectura",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tipo:"natal",natal:{nombre:N.info.name,conHora:N.chart.asc!==null,lineas:natalLines()}})});
-    if(r.ok&&r.body&&(r.headers.get("content-type")||"").includes("text/plain")){const rd=r.body.getReader(),dec=new TextDecoder();let t="";
-      while(true){const {done,value}=await rd.read();if(done)break;t+=dec.decode(value,{stream:true});nPaint(t,false);}
+    if(r.ok&&r.body&&esIA(r)){const t=await leerIA(r,x=>nPaint(x,false));
       if(t.trim()){nPaint(t,true);ok=true;}}
   }catch(e){console.warn(e);}}
   if(!ok){nPaint(localNatal(),true);$("nNote").textContent=($("nNote").textContent+" Interpretación básica: la versión con IA no está disponible ahora mismo.").trim();}
@@ -1126,8 +1138,7 @@ $("mGo").onclick=async()=>{
   }catch(e){console.warn(e);}
   if(!ok){try{
     const r=await fetch("/api/lectura",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tipo:"mano",mano:{lado:M.lado,dom:M.dom,modo:M.modo,nombre:pf&&pf.nombre||"",signo:pf&&pf.signo||"",foto:M.jpg.split(",")[1]}})});
-    if(r.ok&&r.body&&(r.headers.get("content-type")||"").includes("text/plain")){const rd=r.body.getReader(),dec=new TextDecoder();let t="";
-      while(true){const {done,value}=await rd.read();if(done)break;t+=dec.decode(value,{stream:true});mPaint(t,false);}
+    if(r.ok&&r.body&&esIA(r)){const t=await leerIA(r,x=>mPaint(x,false));
       if(t.trim()){mPaint(t,true);ok=true;}else motivo="la IA no devolvió texto";}
     else{let x="";try{x=(await r.text()).slice(0,120);}catch(e){}motivo=`código ${r.status}${x?": "+x:""}`;}
   }catch(e){console.warn(e);motivo=motivo||("sin conexión con el servidor: "+(e&&e.message||e));}}
