@@ -1,4 +1,4 @@
-// Función de Netlify: recibe la tirada y devuelve la lectura de la IA en streaming (texto plano).
+// Edge Function de Netlify (sin límite de tiempo para el streaming; antes era una función normal y las respuestas largas se cortaban): recibe la tirada y devuelve la lectura de la IA en streaming (texto plano).
 // Necesita la variable de entorno ANTHROPIC_API_KEY (Netlify > Site configuration > Environment variables).
 // Opcional: ANTHROPIC_MODEL (por defecto claude-sonnet-5-5; claude-haiku-5-5 es más barato).
 
@@ -64,6 +64,8 @@ Extensión: 600-900 palabras. Usa **negritas** con moderación. Sin emojis.`;
 const clean = (s, max) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 
 export default async (req) => {
+  const KEY = Netlify.env.get("ANTHROPIC_API_KEY");
+  if (!KEY) return new Response("Falta ANTHROPIC_API_KEY en Netlify", { status: 500 });
   if (req.method !== "POST") return new Response("Método no permitido", { status: 405 });
 
   let body;
@@ -85,7 +87,7 @@ export default async (req) => {
       { type: "image", source: { type: "base64", media_type: "image/jpeg", data: foto } },
       { type: "text", text: `${nombre ? "Nombre: " + nombre + "\n" : ""}${signo ? "Signo: " + signo + "\n" : ""}La persona dice que la foto es de su mano ${lado}. Es ${zurdo ? "zurda" : "diestra"}, así que su mano dominante es la ${zurdo ? "izquierda" : "derecha"}.\n\nLee ahora la mano de la foto.` },
     ];
-    maxTokens = 3500;
+    maxTokens = 6000;
   } else if (body.tipo === "natal") {
     const n = body.natal || {};
     const lineas = (Array.isArray(n.lineas) ? n.lineas : []).slice(0, 16).map((l) => clean(l, 90)).filter(Boolean);
@@ -124,12 +126,12 @@ Escribe ahora la lectura.`;
   const api = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
-      "x-api-key": process.env.ANTHROPIC_API_KEY,
+      "x-api-key": KEY,
       "anthropic-version": "2023-06-01",
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
+      model: Netlify.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-5",
       max_tokens: maxTokens,
       stream: true,
       system,

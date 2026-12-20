@@ -1092,7 +1092,7 @@ Extensión: 600-900 palabras. Usa **negritas** con moderación. Sin emojis.`;
 const M={lado:"derecha",dom:"diestro",jpg:null,text:""};
 function chipSel(id,key){document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#"+id+" button").forEach(o=>o.setAttribute("aria-pressed",o===b));M[key]=b.dataset.v;});}
 chipSel("mLado","lado");chipSel("mDom","dom");
-function reducirFoto(file,max=1280){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
+function reducirFoto(file,max=1100){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
     cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);res(cv.toDataURL("image/jpeg",0.85));};
   im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"));};im.src=url;});}

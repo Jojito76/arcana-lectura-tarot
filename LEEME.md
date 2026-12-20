@@ -3,7 +3,7 @@
 ## Contenido
 - `index.html` — toda la web (78 cartas, 7 tiradas, carta natal, animaciones, historial).
 - `astronomy.browser.min.js` — librería de cálculo astronómico (Astronomy Engine, licencia MIT) para la carta natal.
-- `netlify/functions/lectura.mjs` — función que llama a la IA (Claude) sin exponer tu clave.
+- `netlify/edge-functions/lectura.js` — función que llama a la IA (Claude) sin exponer tu clave.
 - `netlify.toml` — configuración de Netlify.
 
 ## Publicar en Netlify
